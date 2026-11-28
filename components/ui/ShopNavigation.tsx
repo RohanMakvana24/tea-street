@@ -1,7 +1,9 @@
 'use client';
 
 import React from 'react';
+import Link from 'next/link';
 import {
+  BookOpen,
   ChevronUp,
   ChevronDown,
   Coffee,
@@ -120,6 +122,17 @@ export const ShopNavigation = React.memo(function ShopNavigation({
               );
             })}
           </nav>
+
+          {/* Direct Link to the Full Physical Menu Book */}
+          <div className="mt-2 border-t border-white/[0.07] pt-2">
+            <Link
+              href="/menu"
+              className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 font-[var(--font-jakarta)] text-[12.5px] font-medium text-[#e8a33e] transition-colors hover:bg-white/[0.05] hover:text-[#f6be66] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#e89c31]"
+            >
+              <BookOpen className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span className="truncate">Full Menu</span>
+            </Link>
+          </div>
         </motion.aside>
       )}
     </AnimatePresence>

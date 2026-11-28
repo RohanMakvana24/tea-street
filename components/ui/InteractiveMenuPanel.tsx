@@ -2,9 +2,11 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
+import Link from 'next/link';
 import {
   ArrowLeft,
   ArrowRight,
+  BookOpen,
   ChevronLeft,
   ChevronRight,
   Maximize2,
@@ -433,10 +435,19 @@ function ZoomedShopBoardContent({
       </div>
 
       {/* Bottom Board Navigation Strip */}
-      <div className="flex shrink-0 items-center justify-between gap-3 border-t border-white/[0.08] bg-[#13161c] px-4 py-2.5 sm:px-6">
-        <span className="font-[var(--font-jakarta)] text-xs tabular-nums text-[#8d877d]">
-          {filteredEntries.length} {filteredEntries.length === 1 ? 'dish' : 'dishes'} shown
-        </span>
+      <div className="flex shrink-0 items-center justify-between gap-2 border-t border-white/[0.08] bg-[#13161c] px-4 py-2.5 sm:px-6">
+        <div className="flex items-center gap-3">
+          <span className="hidden font-[var(--font-jakarta)] text-xs tabular-nums text-[#8d877d] sm:inline">
+            {filteredEntries.length} {filteredEntries.length === 1 ? 'dish' : 'dishes'} shown
+          </span>
+          <Link
+            href="/menu"
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-white/[0.1] bg-[#191d25] px-3 font-[var(--font-jakarta)] text-xs font-medium text-[#f2ece2] transition-colors hover:border-[#e89c31]/55 hover:text-[#f8f5ef]"
+          >
+            <BookOpen className="h-3.5 w-3.5 text-[#e89c31]" aria-hidden="true" />
+            <span className="whitespace-nowrap">Full Menu</span>
+          </Link>
+        </div>
 
         <button
           type="button"
@@ -508,23 +519,23 @@ export const InteractiveMenuPanel = React.memo(function InteractiveMenuPanel({
             transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
             className="pointer-events-none fixed inset-x-0 bottom-4 z-20 flex justify-center px-3 sm:bottom-6"
           >
-            <div className="pointer-events-auto flex w-full max-w-[460px] items-center justify-between gap-2.5 rounded-xl border border-white/[0.11] bg-[#101216]/[0.94] px-3 py-2 shadow-[0_14px_40px_rgba(0,0,0,0.72)] sm:w-auto sm:gap-4 sm:px-4">
+            <div className="pointer-events-auto flex w-full max-w-[460px] items-center justify-between gap-2 rounded-xl border border-white/[0.11] bg-[#101216]/[0.94] px-2.5 py-2 shadow-[0_14px_40px_rgba(0,0,0,0.72)] sm:w-auto sm:gap-4 sm:px-4">
               {/* Compact Shop Stepper + Active Counter Title */}
-              <div className="flex min-w-0 items-center gap-1.5">
+              <div className="flex min-w-0 items-center gap-1">
                 <button
                   type="button"
                   onClick={onStepPreviousShop}
                   aria-label="Previous counter"
-                  className="flex h-11 w-9 shrink-0 items-center justify-center rounded-lg text-[#a59f95] transition-colors hover:bg-white/[0.06] hover:text-[#f6f2eb] md:hidden"
+                  className="flex h-11 w-7 shrink-0 items-center justify-center rounded-lg text-[#a59f95] transition-colors hover:bg-white/[0.06] hover:text-[#f6f2eb] md:hidden"
                 >
                   <ChevronLeft className="h-4 w-4" aria-hidden="true" />
                 </button>
 
                 <div className="min-w-0">
-                  <p className="font-[var(--font-jakarta)] text-[11px] leading-none text-[#a59f95]">
-                    0{activeShop.stopIndex + 1} / 0{SHOPS_MENU_DATA.length} · Tap board or scroll
+                  <p className="truncate font-[var(--font-jakarta)] text-[10.5px] leading-none text-[#a59f95] sm:text-[11px]">
+                    0{activeShop.stopIndex + 1} / 0{SHOPS_MENU_DATA.length} · Tap board
                   </p>
-                  <p className="mt-1 truncate font-[var(--font-outfit)] text-[15px] font-semibold leading-tight text-[#f8f5ef]">
+                  <p className="mt-1 truncate font-[var(--font-outfit)] text-[14px] font-semibold leading-tight text-[#f8f5ef] sm:text-[15px]">
                     {activeShop.name}
                   </p>
                 </div>
@@ -534,21 +545,31 @@ export const InteractiveMenuPanel = React.memo(function InteractiveMenuPanel({
                   onClick={onStepNextShop}
                   disabled={activeShop.stopIndex >= SHOPS_MENU_DATA.length - 1}
                   aria-label="Next counter"
-                  className="flex h-11 w-9 shrink-0 items-center justify-center rounded-lg text-[#a59f95] transition-colors hover:bg-white/[0.06] hover:text-[#f6f2eb] disabled:opacity-30 md:hidden"
+                  className="flex h-11 w-7 shrink-0 items-center justify-center rounded-lg text-[#a59f95] transition-colors hover:bg-white/[0.06] hover:text-[#f6f2eb] disabled:opacity-30 md:hidden"
                 >
                   <ChevronRight className="h-4 w-4" aria-hidden="true" />
                 </button>
               </div>
 
-              {/* Single High-Contrast Primary Action to Zoom into Physical 3D Menu Board */}
-              <button
-                type="button"
-                onClick={() => onOpenBoard(activeShop.id)}
-                className="inline-flex min-h-[44px] shrink-0 items-center gap-2 whitespace-nowrap rounded-lg bg-[#e89c31] px-4 font-[var(--font-outfit)] text-xs font-semibold text-[#11100e] transition-colors hover:bg-[#f2aa42] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f6be66] sm:text-[13px]"
-              >
-                <Maximize2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span>View Menu</span>
-              </button>
+              {/* Actions: Full Menu Book Link + Primary Zoom into 3D Board */}
+              <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+                <Link
+                  href="/menu"
+                  className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-white/[0.12] bg-[#181c23] px-2.5 font-[var(--font-jakarta)] text-[11px] font-medium text-[#f2ece2] transition-colors hover:border-[#e89c31]/60 hover:text-[#ffffff] sm:px-3.5 sm:text-xs"
+                >
+                  <BookOpen className="hidden h-3.5 w-3.5 shrink-0 text-[#e89c31] sm:block" aria-hidden="true" />
+                  <span>Full Menu</span>
+                </Link>
+
+                <button
+                  type="button"
+                  onClick={() => onOpenBoard(activeShop.id)}
+                  className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-[#e89c31] px-2.5 font-[var(--font-outfit)] text-[11.5px] font-semibold text-[#11100e] transition-colors hover:bg-[#f2aa42] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f6be66] sm:gap-2 sm:px-4 sm:text-[13px]"
+                >
+                  <Maximize2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <span>View Menu</span>
+                </button>
+              </div>
             </div>
           </motion.div>
         )}
