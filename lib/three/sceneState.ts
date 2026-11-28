@@ -62,8 +62,8 @@ export const CAMERA_WAYPOINTS: Record<CameraSectionId, CameraWaypoint> = {
   // Section 02 ("Experience TeaStreet"): Inside courtyard on right side of refined walkway
   courtyard: {
     id: 'courtyard',
-    position: [1.26, 1.84, -1.65],
-    lookAt: [-1.35, 1.92, -14.8],
+    position: [0.12, 1.94, -0.92],
+    lookAt: [-0.35, 1.72, -21.8],
     fov: 48,
   },
   // Section 03 — Stop 01: Tea & Coffee counter framed on the left
@@ -125,28 +125,28 @@ export const CAMERA_WAYPOINTS: Record<CameraSectionId, CameraWaypoint> = {
   // Section 04 — Review Stop 03: Table 03 (Family of 4 — Father, Mother, Boy, Girl)
   reviewStop3: {
     id: 'reviewStop3',
-    position: [1.05, 1.64, -19.15],
-    lookAt: [4.75, 1.1, -22.3],
+    position: [1.05, 1.64, -25.65],
+    lookAt: [4.75, 1.1, -27.3],
     fov: 47,
   },
   // Section 04 — Review Stop 04: Table 04 (Girls Group of 4) in Rear Courtyard
   reviewStop4: {
     id: 'reviewStop4',
-    position: [2.05, 1.68, -20.6],
-    lookAt: [-1.15, 1.12, -24.2],
+    position: [-0.55, 1.72, -22.3],
+    lookAt: [-4.98, 1.12, -25.3],
     fov: 47,
   },
   // Section 05 — Phase 1: Pull back from Table 04, lift smoothly above seating & begin downward tilt
   droneLift: {
     id: 'droneLift',
-    position: [5.4, 5.4, -14.8],
-    lookAt: [-0.6, 1.55, -15.4],
+    position: [-0.85, 3.85, -18.8],
+    lookAt: [3.25, 0.85, -24.1],
     fov: 46,
   },
   // Section 05 — Phase 2: Ascending right-flank cinematic orbital sweep opening up the entire courtyard
   droneOrbit: {
     id: 'droneOrbit',
-    position: [14.2, 10.6, -2.4],
+    position: [17.0, 19.5, -4.2],
     lookAt: [-0.8, 1.45, -12.6],
     fov: 45.5,
   },
@@ -155,23 +155,23 @@ export const CAMERA_WAYPOINTS: Record<CameraSectionId, CameraWaypoint> = {
   // all 3 glowing food shops + detailed rooftops, all 9 populated seating tables & surrounding trees
   drone: {
     id: 'drone',
-    position: [13.4, 12.6, 11.4],
-    lookAt: [-0.8, 1.35, -11.4],
+    position: [15.5, 30.0, 14.8],
+    lookAt: [2.3, 0.75, -15.4],
     fov: 45,
   },
   // Section 06 (0-20%): Pull back seamlessly from Drone View toward the main road & lift altitude
   locationStreetReveal: {
     id: 'locationStreetReveal',
-    position: [17.8, 16.2, 21.8],
-    lookAt: [-0.4, 1.4, -4.6],
-    fov: 45,
+    position: [23.0, 47.0, 22.0],
+    lookAt: [11.9, 0.65, -9.5],
+    fov: 57,
   },
   // Section 06 (20-65%): Wide 3/4 urban aerial vantage showing main road, chowk, buildings, traffic & animated route
   locationRouteView: {
     id: 'locationRouteView',
-    position: [20.6, 18.4, 27.6],
-    lookAt: [1.6, 1.3, 0.8],
-    fov: 45.5,
+    position: [25.0, 53.0, 23.0],
+    lookAt: [12.2, 0.65, -10.2],
+    fov: 58,
   },
   // Section 06 (65-80%): Shift focus toward TeaStreet entrance & floating 3D pin, framed cleanly on the right half
   locationPinFocus: {

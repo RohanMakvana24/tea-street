@@ -97,7 +97,7 @@ function buildTreeForestData(specs: TreeSpec[]) {
         )
       );
     }
-    const baseRadius = 0.24 + spec.height * 0.016;
+    const baseRadius = 0.075 + spec.height * 0.019;
     for (let s = 0; s < 3; s++) {
       pushSegment(
         trunkPts[s],
@@ -143,7 +143,7 @@ function buildTreeForestData(specs: TreeSpec[]) {
         pushSegment(anchor, twigTip, baseRadius * 0.13, baseRadius * 0.05);
 
         // Cluster organic compound botanical leaf sprigs around each twig (leaner count, fuller sprigs)
-        const sprigCount = 6;
+        const sprigCount = 4;
         for (let k = 0; k < sprigCount; k++) {
           const lx = twigTip.x + (rand() - 0.5) * 1.45;
           const ly = twigTip.y + (rand() - 0.5) * 1.05;
@@ -161,7 +161,7 @@ function buildTreeForestData(specs: TreeSpec[]) {
               rand() * Math.PI * 2,
               (rand() - 0.5) * 1.15
             ),
-            scale: 0.86 + rand() * 0.72,
+            scale: 0.64 + rand() * 0.52,
             phase: rand() * Math.PI * 2,
             warmTint: heightFactor * spec.warmUnderlit,
           });
@@ -185,117 +185,35 @@ export const NaturalEnvironment = React.memo(function NaturalEnvironment({
   const leafInstRef = useRef<THREE.InstancedMesh>(null);
   const windTimeUniformRef = useRef({ value: 0 });
 
-  const treeSpecs = useMemo<TreeSpec[]>(
-    () => [
-      // Hero overhanging top-left framing tree
-      {
-        base: [-8.75, 0, 1.35],
-        height: 8.6,
-        leanX: 2.35,
-        leanZ: 0.45,
-        canopySpread: 3.15,
-        seed: 101,
-        warmUnderlit: 1.0,
-      },
-      // Hero overhanging top-right framing tree
-      {
-        base: [8.85, 0, 1.65],
-        height: 8.8,
-        leanX: -2.4,
-        leanZ: 0.35,
-        canopySpread: 3.2,
-        seed: 207,
-        warmUnderlit: 1.0,
-      },
-      // Mid-left canopy peeking behind front left wall & Shop 1
-      {
-        base: [-9.2, 0, -4.5],
-        height: 7.4,
-        leanX: 1.4,
-        leanZ: 0.2,
-        canopySpread: 2.6,
-        seed: 311,
-        warmUnderlit: 0.85,
-      },
-      // Mid-right canopy rising behind right front wall & courtyard wall
-      {
-        base: [9.8, 0, -4.8],
-        height: 7.8,
-        leanX: -1.4,
-        leanZ: 0.1,
-        canopySpread: 2.75,
-        seed: 419,
-        warmUnderlit: 0.88,
-      },
-      // Courtyard right perimeter trees catching golden sconce glow
-      {
-        base: [10.4, 0, -12.8],
-        height: 8.1,
-        leanX: -1.2,
-        leanZ: 0.0,
-        canopySpread: 2.8,
-        seed: 523,
-        warmUnderlit: 0.72,
-      },
-      {
-        base: [10.1, 0, -20.5],
-        height: 7.5,
-        leanX: -1.0,
-        leanZ: 0.2,
-        canopySpread: 2.6,
-        seed: 631,
-        warmUnderlit: 0.65,
-      },
-      // Left perimeter trees behind food shops
-      {
-        base: [-10.8, 0, -14.2],
-        height: 8.4,
-        leanX: 1.1,
-        leanZ: 0.0,
-        canopySpread: 2.9,
-        seed: 739,
-        warmUnderlit: 0.45,
-      },
-      {
-        base: [-10.2, 0, -22.5],
-        height: 7.8,
-        leanX: 0.9,
-        leanZ: 0.3,
-        canopySpread: 2.7,
-        seed: 853,
-        warmUnderlit: 0.4,
-      },
-      // Rear skyline backdrop trees beyond rear courtyard wall
-      {
-        base: [-5.4, 0, -29.8],
-        height: 8.8,
-        leanX: 0.5,
-        leanZ: 0.5,
-        canopySpread: 3.1,
-        seed: 967,
-        warmUnderlit: 0.35,
-      },
-      {
-        base: [4.8, 0, -30.2],
-        height: 8.6,
-        leanX: -0.6,
-        leanZ: 0.4,
-        canopySpread: 3.0,
-        seed: 1091,
-        warmUnderlit: 0.35,
-      },
-      {
-        base: [0.2, 0, -32.4],
-        height: 9.2,
-        leanX: 0.1,
-        leanZ: 0.4,
-        canopySpread: 3.2,
-        seed: 1187,
-        warmUnderlit: 0.28,
-      },
-    ],
-    []
-  );
+  const treeSpecs = useMemo<TreeSpec[]>(() => [
+    ...[-1, 1].flatMap((side) => [0, 1, 2].map((i) => ({
+      base: [side * (4.55 + i * 1.52), 0, 0.66 - (i % 2) * 1.4] as [number, number, number],
+      height: 4.6 + (i % 2) * 0.55,
+      leanX: -side * (0.7 + (i === 0 ? 0.6 : 0)),
+      leanZ: 0.22,
+      canopySpread: 1.88,
+      seed: 302 + side * 85 + i * 47,
+      warmUnderlit: 1,
+    }))),
+    ...Array.from({ length: 13 }, (_, i) => ({
+      base: [7.36, 0.44, -3 - i * 2.35] as [number, number, number],
+      height: 4.05 + (i % 3) * 0.57,
+      leanX: -1.05,
+      leanZ: (i % 2 ? 1 : -1) * 0.38,
+      canopySpread: 1.7 + (i % 3) * 0.16,
+      seed: 457 + i * 79,
+      warmUnderlit: 0.82,
+    })),
+    ...Array.from({ length: 7 }, (_, i) => ({
+      base: [[-7.2, -5.65, -4.15, 2.8, 4.15, 5.65, 7.2][i], 0.23, -34.85] as [number, number, number],
+      height: 4.5 + (i % 3) * 0.56,
+      leanX: 0.28,
+      leanZ: 0.65,
+      canopySpread: 1.8,
+      seed: 1601 + i * 113,
+      warmUnderlit: 0.35,
+    })),
+  ], []);
 
   const { branches, leaves } = useMemo(
     () => buildTreeForestData(treeSpecs),

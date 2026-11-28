@@ -80,7 +80,7 @@ export interface ResolvedSeatAnchor {
 }
 
 /**
- * Single Source of Truth for ALL 9 TeaStreet outdoor tables, chairs, food presets,
+ * Single Source of Truth for TeaStreet outdoor tables, chairs, food presets,
  * and 25 realistically seated 3D human customers across the entire café courtyard:
  *
  * - Table 01 (Review 01): Young Couple (2) — Hero Round Walnut Table, tea, Gathiya & Jalebi
@@ -250,7 +250,7 @@ export const CAFE_TABLES: CafeTableDefinition[] = [
     label: 'Family Courtyard Table',
     variant: 'square_bistro',
     foodPreset: 'family',
-    position: [4.45, 0.29, -22.1],
+    position: [4.45, 0.29, -27.1],
     rotationY: -0.05,
     chairs: [
       {
@@ -342,7 +342,7 @@ export const CAFE_TABLES: CafeTableDefinition[] = [
     label: 'Girls Group Courtyard Table',
     variant: 'square_bistro',
     foodPreset: 'girls_group',
-    position: [-1.55, 0.24, -24.2],
+    position: [-5.15, 0.297, -25.3],
     rotationY: 0.12,
     chairs: [
       {
@@ -436,7 +436,7 @@ export const CAFE_TABLES: CafeTableDefinition[] = [
     label: 'Rear Center Friends Table',
     variant: 'square_bistro',
     foodPreset: 'ambient_snacks',
-    position: [1.45, 0.24, -24.3],
+    position: [4.6, 0.29, -31.6],
     rotationY: -0.08,
     chairs: [
       {
@@ -758,6 +758,36 @@ export const CAFE_TABLES: CafeTableDefinition[] = [
         occupant: null,
       },
     ],
+  },
+  {
+    tableId: 'table-rear-covered',
+    label: 'Rear Covered Seating',
+    variant: 'square_bistro',
+    foodPreset: 'girls_group',
+    position: [-5.15, 0.297, -30.05],
+    rotationY: 0,
+    chairs: [-1, 1].map((side) => ({
+      seatId: 'seat-rear-covered-' + side,
+      localPos: [side * 0.72, 0, 0],
+      localRotY: -side * Math.PI / 2,
+      seatHeight: 0.486,
+      occupant: null,
+    })),
+  },
+  {
+    tableId: 'table-rear-terrace',
+    label: 'Rear Courtyard Seating',
+    variant: 'square_bistro',
+    foodPreset: 'girls_group',
+    position: [6.02, 0.29, -32.55],
+    rotationY: Math.PI / 2,
+    chairs: [-1, 1].map((side) => ({
+      seatId: 'seat-rear-terrace-' + side,
+      localPos: [side * 0.72, 0, 0],
+      localRotY: -side * Math.PI / 2,
+      seatHeight: 0.486,
+      occupant: null,
+    })),
   },
 ];
 

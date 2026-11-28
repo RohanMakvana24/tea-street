@@ -271,17 +271,21 @@ function PlanterPebbles() {
 }
 
 /** Single multi-part architectural black metal gate leaf pivoted accurately on its hinge jamb */
-function MetalGateLeaf({
+export function MetalGateLeaf({
   side,
   gateRef,
+  openAngle = GATE_REST_ANGLE,
 }: {
   side: 'left' | 'right';
-  gateRef: React.RefObject<THREE.Group | null>;
+  gateRef?: React.RefObject<THREE.Group | null>;
+  openAngle?: number;
 }) {
   const dir = side === 'left' ? 1 : -1;
   const leafWidth = 2.92;
   const leafHeight = 2.96;
-  const slatCount = 13;
+  const verticalWires = 54;
+  const horizontalWires = 52;
+  const slatCount = verticalWires + horizontalWires;
   const slatInstRef = useRef<THREE.InstancedMesh>(null);
   const shared = useMemo(() => getSharedSceneAssets(), []);
 
@@ -291,11 +295,13 @@ function MetalGateLeaf({
     const dummy = new THREE.Object3D();
     const innerSpan = leafWidth - 0.28;
     for (let i = 0; i < slatCount; i++) {
-      const t = (i + 0.5) / slatCount;
-      const sx = dir * (0.14 + t * innerSpan);
-      dummy.position.set(sx, leafHeight / 2 + 0.04, 0);
-      dummy.rotation.set(0, 0, 0);
-      dummy.scale.set(0.044, leafHeight - 0.24, 0.062);
+      const vertical = i < verticalWires;
+      const x = vertical ? 0.14 + (i + 0.5) / verticalWires * innerSpan : leafWidth / 2;
+      const y = vertical
+        ? leafHeight / 2 + 0.04
+        : 0.18 + (i - verticalWires + 0.5) / horizontalWires * (leafHeight - 0.24);
+      dummy.position.set(dir * x, y, 0);
+      dummy.scale.set(vertical ? 0.012 : innerSpan, vertical ? leafHeight - 0.24 : 0.012, 0.012);
       dummy.updateMatrix();
       mesh.setMatrixAt(i, dummy.matrix);
     }
@@ -304,7 +310,7 @@ function MetalGateLeaf({
   }, [dir]);
 
   const pivotX = side === 'left' ? -3.12 : 3.12;
-  const initialAngle = side === 'left' ? GATE_REST_ANGLE : -GATE_REST_ANGLE;
+  const initialAngle = dir * openAngle;
 
   return (
     <group position={[pivotX, 0.24, -0.32]}>
@@ -374,7 +380,7 @@ function MetalGateLeaf({
           receiveShadow
         />
 
-        {/* Instanced vertical steel slats (13 slats -> 1 draw call per leaf) */}
+        {/* Instanced black wire mesh */}
         <instancedMesh
           ref={slatInstRef}
           args={[shared.unitBox, shared.matteBlackSteel, slatCount]}
@@ -409,101 +415,20 @@ function MetalGateLeaf({
   );
 }
 
-/**
- * Refined signature trapezoidal black-steel entrance arch spanning proportionally
- * across the concrete boundary walls with an integrated warm-white LED diffuser strip.
- */
-function TrapezoidalEntranceArch() {
-  // Arch vertices: Left base (-3.38, 3.85) -> Left crown (-2.18, 5.95) -> Right crown (2.18, 5.95) -> Right base (3.38, 3.85)
-  const dx = 3.38 - 2.18; // 1.20
-  const dy = 5.95 - 3.85; // 2.10
-  const legLen = Math.hypot(dx, dy) + 0.14;
-  const legAngle = Math.atan2(dx, dy); // tilt from vertical
-  const topLen = 2.18 * 2 + 0.3;
-
-  const legMidX = (3.38 + 2.18) / 2;
-  const legMidY = (3.85 + 5.95) / 2;
-
-  const steelMat = useMemo(
-    () =>
-      new THREE.MeshStandardMaterial({
-        color: '#17191e',
-        metalness: 0.78,
-        roughness: 0.32,
-      }),
-    []
-  );
-  const ledMat = useMemo(
-    () =>
-      new THREE.MeshStandardMaterial({
-        color: '#fff9eb',
-        emissive: '#ffbf64',
-        emissiveIntensity: 2.65,
-        roughness: 0.15,
-        toneMapped: false,
-      }),
-    []
-  );
-
-  useEffect(() => {
-    return () => {
-      steelMat.dispose();
-      ledMat.dispose();
-    };
-  }, [steelMat, ledMat]);
-
+function EntranceLightFrame() {
+  const shared = getSharedSceneAssets();
   return (
     <group position={[0, 0, -0.34]}>
-      {/* Left angled steel leg */}
-      <group position={[-legMidX, legMidY, 0]} rotation={[0, 0, -legAngle]}>
-        <mesh material={steelMat} castShadow receiveShadow>
-          <boxGeometry args={[0.24, legLen, 0.4]} />
-        </mesh>
-        {/* Integrated recessed LED strip on inner-front edge */}
-        <mesh position={[0.082, 0, 0.175]} material={ledMat} userData={{ lightGroup: 'entrance' }}>
-          <boxGeometry args={[0.082, legLen - 0.04, 0.07]} />
-        </mesh>
-        {/* Inner soffit warm LED diffuser visible from below */}
-        <mesh position={[0.125, 0, 0]} material={ledMat} userData={{ lightGroup: 'entrance' }}>
-          <boxGeometry args={[0.028, legLen - 0.08, 0.14]} />
-        </mesh>
-      </group>
-
-      {/* Right angled steel leg */}
-      <group position={[legMidX, legMidY, 0]} rotation={[0, 0, legAngle]}>
-        <mesh material={steelMat} castShadow receiveShadow>
-          <boxGeometry args={[0.24, legLen, 0.4]} />
-        </mesh>
-        {/* Integrated recessed LED strip on inner-front edge */}
-        <mesh position={[-0.082, 0, 0.175]} material={ledMat} userData={{ lightGroup: 'entrance' }}>
-          <boxGeometry args={[0.082, legLen - 0.04, 0.07]} />
-        </mesh>
-        <mesh position={[-0.125, 0, 0]} material={ledMat} userData={{ lightGroup: 'entrance' }}>
-          <boxGeometry args={[0.028, legLen - 0.08, 0.14]} />
-        </mesh>
-      </group>
-
-      {/* Horizontal top crown beam */}
-      <group position={[0, 5.95, 0]}>
-        <mesh material={steelMat} castShadow receiveShadow>
-          <boxGeometry args={[topLen, 0.24, 0.4]} />
-        </mesh>
-        {/* Continuous front warm LED bar */}
-        <mesh position={[0, -0.078, 0.175]} material={ledMat} userData={{ lightGroup: 'entrance' }}>
-          <boxGeometry args={[topLen - 0.16, 0.085, 0.07]} />
-        </mesh>
-        {/* Underside warm LED diffuser strip */}
-        <mesh position={[0, -0.125, 0]} material={ledMat} userData={{ lightGroup: 'entrance' }}>
-          <boxGeometry args={[topLen - 0.2, 0.028, 0.14]} />
-        </mesh>
-      </group>
-
-      {/* Base steel anchor plates bolting the arch cleanly onto the concrete walls */}
-      {[-3.38, 3.38].map((ax, i) => (
-        <mesh key={i} position={[ax, 3.89, 0]} material={steelMat} castShadow>
-          <boxGeometry args={[0.46, 0.08, 0.5]} />
-        </mesh>
+      {[-3.37, 3.37].map((x) => (
+        <mesh key={x} position={[x, 2.13, 0]} scale={[0.13, 4.26, 0.14]}
+          geometry={shared.unitBox} material={shared.matteBlackSteel} castShadow />
       ))}
+      <mesh position={[0, 4.25, 0]} scale={[6.86, 0.13, 0.14]}
+        geometry={shared.unitBox} material={shared.matteBlackSteel} castShadow />
+      <mesh position={[0, 4.2, 0.076]} userData={{ lightGroup: 'entrance' }}>
+        <boxGeometry args={[6.62, 0.045, 0.04]} />
+        <meshStandardMaterial color="#fff1d1" emissive="#ffca80" emissiveIntensity={2.1} />
+      </mesh>
     </group>
   );
 }
@@ -511,7 +436,7 @@ function TrapezoidalEntranceArch() {
 /**
  * Complete TeaStreet front entrance architecture:
  * asphalt road, black/yellow curb, striped ramp, boundary walls, planters,
- * left sconce, right physical illuminated TeaStreet signboard, trapezoidal LED arch,
+ * left sconce, right physical illuminated TeaStreet signboard, rectangular LED frame,
  * and independently hinged black metal gates.
  */
 export const EntranceArchitecture = React.memo(function EntranceArchitecture({
@@ -643,8 +568,8 @@ export const EntranceArchitecture = React.memo(function EntranceArchitecture({
         args={[shared.unitPlane, shared.roadDashMat, 7]}
       />
       {/* Subtle outer road shoulder curb line */}
-      <mesh position={[0, 0.01, 2.98]} rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[52, 0.1]} />
+      <mesh position={[-6.7, 0.01, 2.98]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[38.6, 0.1]} />
         <meshStandardMaterial color="#8e9299" roughness={0.9} />
       </mesh>
 
@@ -820,8 +745,23 @@ export const EntranceArchitecture = React.memo(function EntranceArchitecture({
       {/* Instanced smooth river stones on top of both planters */}
       <PlanterPebbles />
 
-      {/* 8. Large Trapezoidal Metal Entrance Arch with Integrated LED Strip */}
-      <TrapezoidalEntranceArch />
+      {/* 8. Rectangular entrance light frame */}
+      <EntranceLightFrame />
+
+      <group name="street-side-menu-board" position={[3.68, 0.18, 0.97]} rotation={[0, -0.12, 0]}>
+        <mesh position={[0, 0.83, 0]} material={shared.matteBlackSteel}>
+          <boxGeometry args={[0.69, 1.28, 0.052]} />
+        </mesh>
+        <mesh position={[0, 0.83, 0.028]}>
+          <planeGeometry args={[0.61, 1.18]} />
+          <meshBasicMaterial map={textures.menuTea} toneMapped={false} />
+        </mesh>
+        {[-0.24, 0.24].map((x) => (
+          <mesh key={x} position={[x, 0.12, 0]} material={shared.matteBlackSteel}>
+            <boxGeometry args={[0.05, 0.24, 0.36]} />
+          </mesh>
+        ))}
+      </group>
 
       {/* 9. Two Realistic Black Metal Hinged Entrance Gates */}
       <MetalGateLeaf side="left" gateRef={leftGateRef} />

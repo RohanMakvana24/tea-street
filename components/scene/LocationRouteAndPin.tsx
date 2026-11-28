@@ -189,8 +189,10 @@ export const LocationRouteAndPin = React.memo(function LocationRouteAndPin() {
     () =>
       new THREE.CatmullRomCurve3(
         [
-          new THREE.Vector3(31.5, 0.045, 9.6),
-          new THREE.Vector3(24.0, 0.045, 9.5),
+          new THREE.Vector3(28.8, 0.052, 16.0),
+          new THREE.Vector3(25.0, 0.052, 15.0),
+          new THREE.Vector3(21.4, 0.052, 12.6),
+          new THREE.Vector3(19.2, 0.045, 10.0),
           new THREE.Vector3(16.0, 0.045, 9.2),
           new THREE.Vector3(9.2, 0.045, 8.6),
           new THREE.Vector3(4.2, 0.045, 7.2),

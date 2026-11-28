@@ -541,9 +541,11 @@ function NightUrbanCar({
 function NightUrbanScooter({
   bodyColor,
   headlightTex,
+  parked = false,
 }: {
   bodyColor: string;
   headlightTex: THREE.CanvasTexture;
+  parked?: boolean;
 }) {
   return (
     <group>
@@ -571,6 +573,18 @@ function NightUrbanScooter({
           <meshStandardMaterial color="#131519" roughness={0.9} />
         </mesh>
       ))}
+      {parked ? (
+        <group>
+          <mesh position={[0, 0.75, -0.26]}>
+            <boxGeometry args={[0.39, 0.13, 0.63]} />
+            <meshStandardMaterial color="#202126" roughness={0.86} />
+          </mesh>
+          <mesh position={[0, 1.06, 0.5]}>
+            <boxGeometry args={[0.61, 0.06, 0.09]} />
+            <meshStandardMaterial color="#24262a" roughness={0.82} />
+          </mesh>
+        </group>
+      ) : <group>
       {/* Rider silhouette (torso + helmet) */}
       <mesh position={[0, 1.04, -0.08]} rotation={[0.14, 0, 0]}>
         <capsuleGeometry args={[0.17, 0.42, 4, 8]} />
@@ -580,13 +594,14 @@ function NightUrbanScooter({
         <sphereGeometry args={[0.14, 10, 10]} />
         <meshStandardMaterial color="#1c212b" roughness={0.4} metalness={0.35} />
       </mesh>
+      </group>}
       {/* Warm headlamp + red tail lamp */}
       <mesh position={[0, 0.96, 0.59]} userData={{ lightGroup: 'streetlight' }}>
         <boxGeometry args={[0.16, 0.11, 0.05]} />
         <meshStandardMaterial
           color="#fff4db"
           emissive="#ffd788"
-          emissiveIntensity={1.45}
+          emissiveIntensity={parked ? 0 : 1.45}
           toneMapped={false}
         />
       </mesh>
@@ -595,7 +610,7 @@ function NightUrbanScooter({
         <meshStandardMaterial
           color="#ff4848"
           emissive="#d62323"
-          emissiveIntensity={1.3}
+          emissiveIntensity={parked ? 0 : 1.3}
           toneMapped={false}
         />
       </mesh>
@@ -613,6 +628,125 @@ function NightUrbanScooter({
           depthWrite={false}
         />
       </mesh>
+    </group>
+  );
+}
+
+// The front arterial stays on the X axis. Negative Z runs behind the caf?.
+const NEIGHBORHOOD_ROADS: {
+  name: string;
+  width: number;
+  points: [number, number][];
+}[] = [
+  {
+    name: 'mahakali-temple-main-road',
+    width: 6.2,
+    points: [[15.2, 3.15], [14.6, -5], [13.1, -15], [12, -28], [10.9, -35.3], [6.2, -40.9], [-2.1, -41.1], [-19, -40.7], [-42, -40.7]],
+  },
+  {
+    name: 'street-number-33',
+    width: 5.1,
+    points: [[14.6, -5], [18.8, -9.2], [23.8, -15.8], [27.1, -26.5], [30.2, -43]],
+  },
+  {
+    name: 'chowk-connector',
+    width: 5.7,
+    points: [[14.7, -4.8], [18.3, -4.1], [21.8, -4.65], [23.2, -5.0]],
+  },
+  {
+    name: 'tagore-road',
+    width: 6.2,
+    points: [[28.8, -6.2], [35.5, -9.5], [42.5, -15.7], [53.5, -26.1], [61, -34]],
+  },
+];
+
+function makeRoadShape(points: [number, number][], width: number) {
+  const curve = new THREE.CatmullRomCurve3(points.map(([x, z]) => new THREE.Vector3(x, 0, z)));
+  const left: THREE.Vector2[] = [];
+  const right: THREE.Vector2[] = [];
+  for (let i = 0; i <= 48; i++) {
+    const t = i / 48;
+    const { x, z } = curve.getPoint(t);
+    const tangent = curve.getTangent(t);
+    const dx = tangent.z * width / 2;
+    const dz = -tangent.x * width / 2;
+    left.push(new THREE.Vector2(x + dx, -(z + dz)));
+    right.push(new THREE.Vector2(x - dx, -(z - dz)));
+  }
+  return new THREE.Shape([...left, ...right.reverse()]);
+}
+
+function NeighborhoodJunction({ textures }: { textures: TextureBundle }) {
+  const roads = useMemo(() => NEIGHBORHOOD_ROADS.map(({ name, width, points }) => ({
+    name,
+    surface: makeRoadShape(points, width),
+    shoulder: makeRoadShape(points, width + 0.62),
+  })), []);
+  return (
+    <group name="gaurav-path-neighborhood">
+      {roads.map(({ name, surface, shoulder }, i) => (
+        <group key={name} name={name} rotation={[-Math.PI / 2, 0, 0]}>
+          <mesh position={[0, 0, 0.009 + i * 0.001]} receiveShadow>
+            <shapeGeometry args={[shoulder]} />
+            <meshStandardMaterial color="#55534d" roughness={0.95} />
+          </mesh>
+          <mesh position={[0, 0, 0.018 + i * 0.001]} receiveShadow>
+            <shapeGeometry args={[surface]} />
+            <meshStandardMaterial color="#45474a" emissive="#1a1d22" emissiveIntensity={0.22} roughness={0.94} />
+          </mesh>
+        </group>
+      ))}
+      {([
+        [19.3, -23.5, 5.8, 16, '#495045'],
+        [36.1, -22.0, 9.0, 7.4, '#59544a'],
+        [46.7, -29.1, 13.4, 12.9, '#545249'],
+        [45.7, -3.2, 24.0, 7.6, '#605a4e'],
+      ] as const).map(([x, z, width, depth, color]) => (
+        <mesh key={x} position={[x, -0.013, z]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+          <planeGeometry args={[width, depth]} />
+          <meshStandardMaterial color={color} roughness={0.98} />
+        </mesh>
+      ))}
+      <group name="rani-laxmibai-chowk" position={[28.0, 0, -4.8]}>
+        <mesh position={[0, 0.024, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+          <circleGeometry args={[8.1, 64]} />
+          <meshStandardMaterial map={textures.asphaltColor} roughness={0.9} />
+        </mesh>
+        <mesh position={[0, 0.11, 0]} receiveShadow>
+          <cylinderGeometry args={[3.55, 3.72, 0.22, 48]} />
+          <meshStandardMaterial color="#bcb9af" roughness={0.92} />
+        </mesh>
+        <mesh position={[0, 0.23, 0]} receiveShadow>
+          <cylinderGeometry args={[3.16, 3.26, 0.15, 48]} />
+          <meshStandardMaterial color="#465438" roughness={0.98} />
+        </mesh>
+        <mesh position={[0, 0.027, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <ringGeometry args={[4.02, 4.10, 64]} />
+          <meshStandardMaterial color="#aaa79c" roughness={0.94} />
+        </mesh>
+        <mesh position={[0, 0.58, 0]} castShadow>
+          <cylinderGeometry args={[0.95, 1.25, 0.57, 8]} />
+          <meshStandardMaterial color="#c3b49c" roughness={0.82} />
+        </mesh>
+        <mesh position={[0, 1.13, 0]} castShadow>
+          <boxGeometry args={[0.85, 0.55, 0.85]} />
+          <meshStandardMaterial color="#a59682" roughness={0.86} />
+        </mesh>
+        <group rotation={[0, -0.4, 0]}>
+          <mesh position={[0, 1.58, 0]} scale={[1.2, 0.66, 0.55]} castShadow>
+            <sphereGeometry args={[0.59, 10, 7]} />
+            <meshStandardMaterial color="#524a3c" roughness={0.73} />
+          </mesh>
+          <mesh position={[0.56, 1.96, 0]} rotation={[0, 0, -0.48]}>
+            <capsuleGeometry args={[0.14, 0.42, 3, 8]} />
+            <meshStandardMaterial color="#524a3c" roughness={0.73} />
+          </mesh>
+          <mesh position={[-0.09, 2.09, 0]}>
+            <capsuleGeometry args={[0.17, 0.42, 3, 8]} />
+            <meshStandardMaterial color="#524a3c" roughness={0.73} />
+          </mesh>
+        </group>
+      </group>
     </group>
   );
 }
@@ -775,10 +909,10 @@ export const StreetLocationEnvironment = React.memo(function StreetLocationEnvir
       // Across the urban chowk intersection (east side, x >= 34.5)
       {
         id: 'east-corner',
-        x: 41.2,
-        z: -6.4,
-        width: 11.6,
-        depth: 11.8,
+        x: 50,
+        z: -4.0,
+        width: 10.8,
+        depth: 6.3,
         floors: 4,
         wallColor: '#e3d5be',
         accentColor: '#b87455',
@@ -788,10 +922,10 @@ export const StreetLocationEnvironment = React.memo(function StreetLocationEnvir
       },
       {
         id: 'east-north',
-        x: 41.6,
-        z: -21.2,
+        x: 43.2,
+        z: -32.6,
         width: 12.0,
-        depth: 12.2,
+        depth: 8.2,
         floors: 3,
         wallColor: '#e8e5dd',
         accentColor: '#9a7d62',
@@ -812,11 +946,37 @@ export const StreetLocationEnvironment = React.memo(function StreetLocationEnvir
         hasGroundShops: true,
         seed: 1493,
       },
+      {
+        id: 'side-street-wedge',
+        x: 39.6,
+        z: -3.4,
+        width: 6.6,
+        depth: 5.2,
+        floors: 2,
+        wallColor: '#ddd0b7',
+        accentColor: '#8b6255',
+        faceDir: 'south',
+        hasGroundShops: true,
+        seed: 1537,
+      },
+      {
+        id: 'temple-road-rooftops',
+        x: 34.5,
+        z: -22.9,
+        width: 8.2,
+        depth: 7.4,
+        floors: 2,
+        wallColor: '#c9c4b8',
+        accentColor: '#827767',
+        faceDir: 'west',
+        hasGroundShops: false,
+        seed: 1567,
+      },
       // Distant rear urban skyline buildings (blend smoothly into horizon atmosphere)
       {
         id: 'rear-1',
         x: -14.5,
-        z: -41.5,
+        z: -51.5,
         width: 14.0,
         depth: 10.0,
         floors: 4,
@@ -829,7 +989,7 @@ export const StreetLocationEnvironment = React.memo(function StreetLocationEnvir
       {
         id: 'rear-2',
         x: 6.8,
-        z: -42.0,
+        z: -51.0,
         width: 15.0,
         depth: 10.2,
         floors: 3,
@@ -850,7 +1010,7 @@ export const StreetLocationEnvironment = React.memo(function StreetLocationEnvir
       { x: -38, z: 2.55, rotY: 0 },
       { x: -25, z: 2.55, rotY: 0 },
       { x: -13.2, z: 2.55, rotY: 0 },
-      { x: 13.4, z: 2.55, rotY: 0 },
+      { x: 11.7, z: 2.55, rotY: 0 },
       { x: 35.6, z: 2.55, rotY: 0 },
       // South side (opposite sidewalk facing inward)
       { x: -34, z: 15.15, rotY: Math.PI },
@@ -859,11 +1019,11 @@ export const StreetLocationEnvironment = React.memo(function StreetLocationEnvir
       { x: 7.8, z: 15.15, rotY: Math.PI },
       { x: 18.8, z: 15.15, rotY: Math.PI },
       { x: 35.6, z: 15.15, rotY: Math.PI },
-      // Cross-street eastern chowk legs
-      { x: 19.9, z: -12.0, rotY: Math.PI / 2 },
-      { x: 33.1, z: -12.0, rotY: -Math.PI / 2 },
-      { x: 19.9, z: 24.5, rotY: Math.PI / 2 },
-      { x: 33.1, z: 24.5, rotY: -Math.PI / 2 },
+      // Streetlights along the local side streets
+      { x: 9.65, z: -15.0, rotY: Math.PI / 2 },
+      { x: 15.15, z: -31.5, rotY: -Math.PI / 2 },
+      { x: 1.9, z: -44.2, rotY: 0 },
+      { x: 22.5, z: -24.5, rotY: Math.PI / 2 },
     ],
     []
   );
@@ -872,11 +1032,10 @@ export const StreetLocationEnvironment = React.memo(function StreetLocationEnvir
   const bollardCoords = useMemo<Array<[number, number]>>(() => {
     const pts: Array<[number, number]> = [];
     // NW chowk corner
-    for (let i = 0; i < 4; i++) pts.push([15.2 + i * 1.35, 2.75]);
-    // SW chowk corner
-    for (let i = 0; i < 4; i++) pts.push([14.8 + i * 1.45, 15.05]);
+    for (let i = 0; i < 4; i++) pts.push([8.1 + i * 1.06, 2.75]);
+    for (let i = 0; i < 4; i++) pts.push([14.8 + i * 1.45, 16.1]);
     // NE chowk corner
-    for (let i = 0; i < 4; i++) pts.push([33.8 + i * 1.45, 2.75]);
+    for (let i = 0; i < 4; i++) pts.push([36.5 + i * 1.45, 2.75]);
     // SE chowk corner
     for (let i = 0; i < 4; i++) pts.push([33.8 + i * 1.45, 15.05]);
     return pts;
@@ -933,28 +1092,6 @@ export const StreetLocationEnvironment = React.memo(function StreetLocationEnvir
         bodyColor: '#3f5266',
       },
       {
-        kind: 'car',
-        axis: 'z',
-        lanePos: 23.9,
-        dir: 1,
-        speed: 4.4,
-        initialOffset: -18,
-        spanMin: -42,
-        spanMax: 44,
-        bodyColor: '#7d3a34',
-      },
-      {
-        kind: 'car',
-        axis: 'z',
-        lanePos: 29.1,
-        dir: -1,
-        speed: 4.7,
-        initialOffset: 22,
-        spanMin: -42,
-        spanMax: 44,
-        bodyColor: '#b8a995',
-      },
-      {
         kind: 'scooter',
         axis: 'x',
         lanePos: 12.2,
@@ -1004,17 +1141,6 @@ export const StreetLocationEnvironment = React.memo(function StreetLocationEnvir
         spanMax: -13,
         shirtColor: '#3c4a5c',
         phase: 4.2,
-      },
-      {
-        axis: 'z',
-        lanePos: 33.8,
-        dir: 1,
-        speed: 0.84,
-        initialOffset: -12,
-        spanMin: -28,
-        spanMax: 1,
-        shirtColor: '#584e46',
-        phase: 1.3,
       },
       {
         axis: 'x',
@@ -1093,19 +1219,11 @@ export const StreetLocationEnvironment = React.memo(function StreetLocationEnvir
 
     if (roadDashInstRef.current) {
       const mainXs = [-38, -33, -28, -23, -18, 36, 41, 46, 51];
-      const crossZs = [-30, -24, -18, -12, -6, 20, 26, 32];
       let idx = 0;
       for (const dx of mainXs) {
         dummy.position.set(dx, 0.01, 7.35);
         dummy.rotation.set(-Math.PI / 2, 0, 0);
         dummy.scale.set(2.1, 0.14, 1);
-        dummy.updateMatrix();
-        roadDashInstRef.current.setMatrixAt(idx++, dummy.matrix);
-      }
-      for (const dz of crossZs) {
-        dummy.position.set(26.5, 0.01, dz);
-        dummy.rotation.set(-Math.PI / 2, 0, 0);
-        dummy.scale.set(0.14, 2.2, 1);
         dummy.updateMatrix();
         roadDashInstRef.current.setMatrixAt(idx++, dummy.matrix);
       }
@@ -1115,19 +1233,11 @@ export const StreetLocationEnvironment = React.memo(function StreetLocationEnvir
 
     if (zebraInstRef.current) {
       const westZs = [4.2, 5.4, 6.6, 7.8, 9.0, 10.2, 11.4, 12.6, 13.8];
-      const southXs = [21.9, 23.2, 24.5, 25.8, 27.1, 28.4, 29.7, 31.0];
       let idx = 0;
       for (const cz of westZs) {
-        dummy.position.set(19.2, 0.012, cz);
+        dummy.position.set(6.4, 0.018, cz);
         dummy.rotation.set(-Math.PI / 2, 0, 0);
         dummy.scale.set(2.2, 0.56, 1);
-        dummy.updateMatrix();
-        zebraInstRef.current.setMatrixAt(idx++, dummy.matrix);
-      }
-      for (const cx of southXs) {
-        dummy.position.set(cx, 0.012, 15.8);
-        dummy.rotation.set(-Math.PI / 2, 0, 0);
-        dummy.scale.set(0.56, 2.1, 1);
         dummy.updateMatrix();
         zebraInstRef.current.setMatrixAt(idx++, dummy.matrix);
       }
@@ -1142,7 +1252,7 @@ export const StreetLocationEnvironment = React.memo(function StreetLocationEnvir
         [-3.5, 16.5, 0.92],
         [14.2, 16.8, 0.88],
         [34.5, 16.4, 1.0],
-        [15.8, -6.5, 1.08],
+        [18.55, -12.8, 1.08],
       ];
       const crownOffsets: Array<[number, number, number, number]> = [
         [0, 4.1, 0, 2.3],
@@ -1297,25 +1407,7 @@ export const StreetLocationEnvironment = React.memo(function StreetLocationEnvir
         <meshStandardMaterial {...asphaltMatProps} />
       </mesh>
 
-      {/* 2. Perpendicular Urban Cross-Street forming the Chowk Intersection (x ∈ [20.5..32.5]) */}
-      {/* North leg (z ∈ [-44..-0.4]) */}
-      <mesh
-        position={[26.5, 0, -22.2]}
-        rotation={[-Math.PI / 2, 0, 0]}
-        receiveShadow
-      >
-        <planeGeometry args={[12.0, 43.6]} />
-        <meshStandardMaterial {...asphaltMatProps} />
-      </mesh>
-      {/* South leg (z ∈ [14.8..+44]) */}
-      <mesh
-        position={[26.5, 0, 29.4]}
-        rotation={[-Math.PI / 2, 0, 0]}
-        receiveShadow
-      >
-        <planeGeometry args={[12.0, 29.2]} />
-        <meshStandardMaterial {...asphaltMatProps} />
-      </mesh>
+      <NeighborhoodJunction textures={textures} />
 
       {/* 3. Extended Raised Footpaths / Sidewalks (natural light concrete flush at y=0.045) */}
       {/* Café-side west & east extensions */}
@@ -1329,8 +1421,8 @@ export const StreetLocationEnvironment = React.memo(function StreetLocationEnvir
           color="#b8b3aa"
         />
       </mesh>
-      <mesh position={[16.2, 0.045, 1.85]} receiveShadow>
-        <boxGeometry args={[7.2, 0.09, 2.2]} />
+      <mesh position={[44.9, 0.045, 1.85]} receiveShadow>
+        <boxGeometry args={[26.2, 0.09, 2.2]} />
         <meshStandardMaterial
           map={textures.plasterColor}
           bumpMap={textures.concreteBump}
@@ -1339,89 +1431,19 @@ export const StreetLocationEnvironment = React.memo(function StreetLocationEnvir
           color="#b8b3aa"
         />
       </mesh>
-      <mesh position={[45.6, 0.045, 1.85]} receiveShadow>
-        <boxGeometry args={[24.8, 0.09, 2.2]} />
-        <meshStandardMaterial
-          map={textures.plasterColor}
-          bumpMap={textures.concreteBump}
-          bumpScale={0.015}
-          roughness={0.88}
-          color="#b8b3aa"
-        />
-      </mesh>
-      {/* Opposite-side (south) sidewalks west & east of chowk */}
-      <mesh position={[-16.2, 0.045, 16.0]} receiveShadow>
-        <boxGeometry args={[72.0, 0.09, 2.4]} />
-        <meshStandardMaterial
-          map={textures.plasterColor}
-          bumpMap={textures.concreteBump}
-          bumpScale={0.015}
-          roughness={0.88}
-          color="#b3afa7"
-        />
-      </mesh>
-      <mesh position={[45.6, 0.045, 16.0]} receiveShadow>
-        <boxGeometry args={[24.8, 0.09, 2.4]} />
-        <meshStandardMaterial
-          map={textures.plasterColor}
-          bumpMap={textures.concreteBump}
-          bumpScale={0.015}
-          roughness={0.88}
-          color="#b3afa7"
-        />
-      </mesh>
-      {/* Cross-street east & west footpaths */}
-      <mesh position={[19.4, 0.045, -18.5]} receiveShadow>
-        <boxGeometry args={[2.2, 0.09, 38.0]} />
-        <meshStandardMaterial
-          map={textures.plasterColor}
-          color="#b0aca4"
-          roughness={0.88}
-        />
-      </mesh>
-      <mesh position={[33.6, 0.045, -18.5]} receiveShadow>
-        <boxGeometry args={[2.2, 0.09, 38.0]} />
-        <meshStandardMaterial
-          map={textures.plasterColor}
-          color="#b0aca4"
-          roughness={0.88}
-        />
-      </mesh>
-      <mesh position={[19.4, 0.045, 29.5]} receiveShadow>
-        <boxGeometry args={[2.2, 0.09, 24.8]} />
-        <meshStandardMaterial
-          map={textures.plasterColor}
-          color="#b0aca4"
-          roughness={0.88}
-        />
-      </mesh>
-      <mesh position={[33.6, 0.045, 29.5]} receiveShadow>
-        <boxGeometry args={[2.2, 0.09, 24.8]} />
-        <meshStandardMaterial
-          map={textures.plasterColor}
-          color="#b0aca4"
-          roughness={0.88}
-        />
+      <mesh position={[3.0, 0.045, 16.0]} receiveShadow>
+        <boxGeometry args={[111.0, 0.09, 2.4]} />
+        <meshStandardMaterial map={textures.plasterColor} color="#b3afa7" roughness={0.88} />
       </mesh>
 
-      {/* Low urban corner plaza paving at SE-camera-corridor (x ∈ [10..18.5], z ∈ [17.2..32]) */}
-      <mesh position={[14.0, 0.025, 24.6]} receiveShadow>
-        <boxGeometry args={[9.4, 0.05, 14.8]} />
-        <meshStandardMaterial
-          map={textures.plasterColor}
-          color="#9e9990"
-          roughness={0.9}
-        />
-      </mesh>
-
-      {/* 4. Instanced Road Markings: Dashed Centerlines (17 -> 1) & Chowk Zebra Crosswalks (17 -> 1) */}
+      {/* Arterial lane markings and pedestrian crossing */}
       <instancedMesh
         ref={roadDashInstRef}
-        args={[shared.unitPlane, shared.roadDashMat, 17]}
+        args={[shared.unitPlane, shared.roadDashMat, 9]}
       />
       <instancedMesh
         ref={zebraInstRef}
-        args={[shared.unitPlane, shared.zebraStripeMat, 17]}
+        args={[shared.unitPlane, shared.zebraStripeMat, 9]}
       />
 
       {/* Instanced Indian black-and-white road median divider blocks */}
@@ -1526,6 +1548,12 @@ export const StreetLocationEnvironment = React.memo(function StreetLocationEnvir
           envMapIntensity={0.22}
         />
       </instancedMesh>
+
+      {[-6.9, -5.6, 5.1, 6.5].map((x, i) => (
+        <group key={x} position={[x, 0.12, 1.58]} rotation={[0, 0.47 + (i % 2) * 0.11, -0.09]}>
+          <NightUrbanScooter bodyColor={i === 2 ? '#665450' : '#242a32'} headlightTex={headlightTex} parked />
+        </group>
+      ))}
 
       {/* 8. Subtle Animated Evening Street Traffic */}
       <group ref={trafficGroupRef} name="urban-street-traffic">

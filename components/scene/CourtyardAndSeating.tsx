@@ -9,6 +9,7 @@ import {
   type TableFoodPreset,
 } from '@/lib/three/seatingSystem';
 import { getSharedSceneAssets } from '@/lib/three/sharedAssets';
+import { CourtyardLighting, CourtyardMarkings, CurvedGroupBench, RearCourtyardGate, SeatingCanopy } from './CourtyardDetails';
 import { TropicalPlantCluster, WallSconce } from './EntranceArchitecture';
 import {
   HeroDiningTable,
@@ -406,147 +407,39 @@ function PottedPlant({
 export const CourtyardAndSeating = React.memo(function CourtyardAndSeating({
   textures,
 }: CourtyardAndSeatingProps) {
-  const curbLedRef = useRef<THREE.InstancedMesh>(null);
-  const curbGlowRef = useRef<THREE.InstancedMesh>(null);
-  const rightCurbLedRef = useRef<THREE.InstancedMesh>(null);
-  const rightCurbGlowRef = useRef<THREE.InstancedMesh>(null);
-  const shared = useMemo(() => getSharedSceneAssets(), []);
-
   const concreteProps = {
     map: textures.concreteColor,
     bumpMap: textures.concreteBump,
-    bumpScale: 0.03,
-    roughnessMap: textures.concreteRoughness,
-    roughness: 0.88,
-    metalness: 0.04,
+    bumpScale: 0.025,
+    roughness: 0.95,
+    color: '#c9bcaa',
   };
-
-  const curbLedZPositions = useMemo(() => {
-    const arr: number[] = [];
-    for (let z = -1.25; z >= -22.25; z -= 1.05) {
-      arr.push(Number(z.toFixed(2)));
-    }
-    return arr;
-  }, []);
-
-  const rightCurbLedZPositions = useMemo(() => {
-    const arr: number[] = [];
-    for (let z = -4.2; z >= -22.2; z -= 1.2) {
-      arr.push(Number(z.toFixed(2)));
-    }
-    return arr;
-  }, []);
-
-  useEffect(() => {
-    const dummy = new THREE.Object3D();
-    curbLedZPositions.forEach((lz, i) => {
-      if (curbLedRef.current) {
-        dummy.position.set(-3.17, 0.3, lz);
-        dummy.rotation.set(0, 0, 0);
-        dummy.scale.set(0.022, 0.042, 0.13);
-        dummy.updateMatrix();
-        curbLedRef.current.setMatrixAt(i, dummy.matrix);
-      }
-      if (curbGlowRef.current) {
-        dummy.position.set(-3.01, 0.248, lz);
-        dummy.rotation.set(-Math.PI / 2, 0, 0);
-        dummy.scale.set(0.36, 0.3, 1);
-        dummy.updateMatrix();
-        curbGlowRef.current.setMatrixAt(i, dummy.matrix);
-      }
-    });
-    if (curbLedRef.current) {
-      curbLedRef.current.instanceMatrix.needsUpdate = true;
-      curbLedRef.current.computeBoundingSphere();
-    }
-    if (curbGlowRef.current) {
-      curbGlowRef.current.instanceMatrix.needsUpdate = true;
-      curbGlowRef.current.computeBoundingSphere();
-    }
-
-    rightCurbLedZPositions.forEach((lz, i) => {
-      if (rightCurbLedRef.current) {
-        dummy.position.set(1.77, 0.285, lz);
-        dummy.rotation.set(0, 0, 0);
-        dummy.scale.set(0.022, 0.036, 0.12);
-        dummy.updateMatrix();
-        rightCurbLedRef.current.setMatrixAt(i, dummy.matrix);
-      }
-      if (rightCurbGlowRef.current) {
-        dummy.position.set(1.61, 0.248, lz);
-        dummy.rotation.set(-Math.PI / 2, 0, 0);
-        dummy.scale.set(0.34, 0.28, 1);
-        dummy.updateMatrix();
-        rightCurbGlowRef.current.setMatrixAt(i, dummy.matrix);
-      }
-    });
-    if (rightCurbLedRef.current) {
-      rightCurbLedRef.current.instanceMatrix.needsUpdate = true;
-      rightCurbLedRef.current.computeBoundingSphere();
-    }
-    if (rightCurbGlowRef.current) {
-      rightCurbGlowRef.current.instanceMatrix.needsUpdate = true;
-      rightCurbGlowRef.current.computeBoundingSphere();
-    }
-  }, [curbLedZPositions, rightCurbLedZPositions]);
-
   return (
     <group name="courtyard-and-seating">
-      {/* 1. Central Architectural Slate Pedestrian Walkway */}
-      <mesh
-        position={[0, 0.24, -14.35]}
-        rotation={[-Math.PI / 2, 0, 0]}
-        receiveShadow
-      >
-        <planeGeometry args={[7.2, 24.5]} />
-        <meshStandardMaterial
-          map={textures.slateColor}
-          bumpMap={textures.slateBump}
-          bumpScale={0.016}
-          roughnessMap={textures.slateRoughness}
-          roughness={0.58}
-          metalness={0.08}
-          envMapIntensity={0.78}
-        />
+      <mesh position={[0, 0.11, -17.2]} receiveShadow>
+        <boxGeometry args={[16.6, 0.25, 34.4]} />
+        <meshStandardMaterial {...concreteProps} />
       </mesh>
-      {/* Solid courtyard base slab beneath walkway */}
-      <mesh position={[0, 0.11, -14.35]} receiveShadow>
-        <boxGeometry args={[16.6, 0.22, 25.4]} />
-        <meshStandardMaterial color="#45474c" roughness={0.88} />
+      <CourtyardMarkings />
+      <CurvedGroupBench textures={textures} />
+      <CourtyardLighting />
+      <SeatingCanopy start={-0.66} end={-6.85} textures={textures} />
+      <SeatingCanopy start={-22.1} end={-33.8} textures={textures} />
+      <mesh position={[-8.05, 1.32, -27.9]} receiveShadow>
+        <boxGeometry args={[0.48, 2.64, 12.6]} />
+        <meshStandardMaterial {...concreteProps} />
       </mesh>
-
-      {/* 2. Continuous Left Raised Platform Curb with Instanced Warm LED Edge Lights (42 -> 2 draw calls) */}
-      <mesh position={[-3.26, 0.3, -11.55]} castShadow receiveShadow>
-        <boxGeometry args={[0.16, 0.12, 21.8]} />
-        <meshStandardMaterial color="#181a1e" metalness={0.58} roughness={0.4} />
+      <mesh position={[-5.55, 0.267, -27.95]} receiveShadow>
+        <boxGeometry args={[4.5, 0.06, 11.7]} />
+        <meshStandardMaterial {...concreteProps} />
       </mesh>
-      <instancedMesh
-        ref={curbLedRef}
-        args={[shared.unitBox, shared.warmAmberLed, curbLedZPositions.length]}
-        frustumCulled={false}
-      />
-      <instancedMesh
-        ref={curbGlowRef}
-        args={[shared.unitPlane, undefined, curbLedZPositions.length]}
-        frustumCulled={false}
-        userData={{ lightGroup: 'decorative' }}
-      >
-        <meshBasicMaterial
-          color="#f5a538"
-          transparent
-          opacity={0.08}
-          depthWrite={false}
-          blending={THREE.AdditiveBlending}
-        />
-      </instancedMesh>
-
-      {/* 3. Left Forecourt Raised River-Gravel Outdoor Seating Terrace */}
+      {/* Left forecourt seating terrace */}
       <group>
         <mesh position={[-5.58, 0.27, -3.76]} receiveShadow>
           <boxGeometry args={[4.5, 0.06, 6.2]} />
           <meshStandardMaterial
-            map={textures.gravelColor}
-            bumpMap={textures.gravelBump}
+            map={textures.concreteColor}
+            bumpMap={textures.concreteBump}
             bumpScale={0.028}
             roughness={0.92}
             metalness={0.02}
@@ -611,68 +504,10 @@ export const CourtyardAndSeating = React.memo(function CourtyardAndSeating({
         textures={textures}
       />
 
-      {/* 4. Right-Side Elevated Seating Strip, Promenade Apron & Planter Border */}
-      {/* Main right seating terrace (X = +3.25 to +7.65) */}
-      <mesh position={[5.45, 0.265, -13.6]} receiveShadow>
-        <boxGeometry args={[4.4, 0.05, 25.4]} />
-        <meshStandardMaterial
-          map={textures.slateColor}
-          bumpMap={textures.slateBump}
-          bumpScale={0.015}
-          roughnessMap={textures.slateRoughness}
-          roughness={0.62}
-          metalness={0.05}
-          color="#dedad2"
-        />
+      <mesh position={[4.75, 0.262, -18.95]} receiveShadow>
+        <boxGeometry args={[5.8, 0.056, 30.8]} />
+        <meshStandardMaterial {...concreteProps} />
       </mesh>
-      {/* Expanded right seating terrace stone border (X = +1.85 to +3.25, Z = -3.55 to -22.85)
-          narrows the central pedestrian walking pathway to a realistic ~4.95m café lane
-          while keeping full swing clearance for the right entrance gate & rear Table 05 */}
-      <mesh position={[2.55, 0.265, -13.2]} receiveShadow>
-        <boxGeometry args={[1.4, 0.05, 19.3]} />
-        <meshStandardMaterial
-          map={textures.plasterColor}
-          bumpMap={textures.concreteBump}
-          bumpScale={0.016}
-          roughness={0.74}
-          metalness={0.04}
-          color="#86817a"
-        />
-      </mesh>
-      {/* Architectural dark metal walkway border curb along expanded right seating terrace */}
-      <mesh position={[1.84, 0.275, -13.2]} castShadow receiveShadow>
-        <boxGeometry args={[0.12, 0.07, 19.36]} />
-        <meshStandardMaterial color="#181a1e" metalness={0.58} roughness={0.42} />
-      </mesh>
-      {/* Clean front & rear return curbs framing the terrace step-in */}
-      <mesh position={[2.55, 0.275, -3.55]} castShadow receiveShadow>
-        <boxGeometry args={[1.44, 0.07, 0.12]} />
-        <meshStandardMaterial color="#181a1e" metalness={0.58} roughness={0.42} />
-      </mesh>
-      <mesh position={[2.55, 0.275, -22.85]} castShadow receiveShadow>
-        <boxGeometry args={[1.44, 0.07, 0.12]} />
-        <meshStandardMaterial color="#181a1e" metalness={0.58} roughness={0.42} />
-      </mesh>
-      {/* Instanced recessed warm amber LEDs along right walkway curb */}
-      <instancedMesh
-        ref={rightCurbLedRef}
-        args={[shared.unitBox, shared.warmAmberLed, rightCurbLedZPositions.length]}
-        frustumCulled={false}
-      />
-      <instancedMesh
-        ref={rightCurbGlowRef}
-        args={[shared.unitPlane, undefined, rightCurbLedZPositions.length]}
-        frustumCulled={false}
-        userData={{ lightGroup: 'decorative' }}
-      >
-        <meshBasicMaterial
-          color="#f5a538"
-          transparent
-          opacity={0.07}
-          depthWrite={false}
-          blending={THREE.AdditiveBlending}
-        />
-      </instancedMesh>
       {/* Low architectural accent planters framing the refined walkway edge */}
       <PottedPlant
         position={[2.22, 0.29, -3.95]}
@@ -689,20 +524,19 @@ export const CourtyardAndSeating = React.memo(function CourtyardAndSeating({
         textures={textures}
       />
       <PottedPlant
-        position={[2.22, 0.29, -22.45]}
+        position={[6.6, 0.29, -25.7]}
         scale={0.78}
         seed={73}
         variant="fern"
         textures={textures}
       />
 
-      <mesh position={[7.25, 0.42, -13.6]} castShadow receiveShadow>
-        <boxGeometry args={[1.25, 0.34, 25.2]} />
+      <mesh position={[7.32, 0.35, -17.55]} castShadow receiveShadow>
+        <boxGeometry args={[1.05, 0.20, 33.4]} />
         <meshStandardMaterial color="#494c52" roughness={0.86} />
       </mesh>
 
-      {/* Globally Instanced Woven Café Chairs (all 29 chairs across 9 tables in 3 draw calls!) */}
-      <InstancedCafeChairs textures={textures} />
+            <InstancedCafeChairs textures={textures} />
 
       {/* Unified Occupied Café Tables */}
       {CAFE_TABLES.map((table) =>
@@ -725,10 +559,10 @@ export const CourtyardAndSeating = React.memo(function CourtyardAndSeating({
       )}
 
       {/* Tropical foliage clusters along right wall planter strip */}
-      {[-2.4, -5.8, -9.2, -12.6, -16.0, -19.4, -22.8, -25.0].map((pz, i) => (
+      {Array.from({ length: 21 }, (_, i) => -1.6 - i * 1.55).map((pz, i) => (
         <TropicalPlantCluster
           key={i}
-          position={[7.15, 0.58, pz]}
+          position={[7.25, 0.45, pz]}
           scale={0.92 + (i % 3) * 0.12}
           seed={61 + i * 7}
           variant={i % 2 === 0 ? 'broad' : 'fern'}
@@ -745,68 +579,35 @@ export const CourtyardAndSeating = React.memo(function CourtyardAndSeating({
         userData={{ lightGroup: 'decorative' }}
       />
 
-      {/* 5. Right Charcoal Concrete Boundary Wall with 6 Rhythmic Up-Down Wall Sconces */}
-      <group position={[8.05, 1.85, -13.6]}>
-        <mesh castShadow receiveShadow>
-          <boxGeometry args={[0.48, 3.7, 25.8]} />
-          <meshStandardMaterial {...concreteProps} />
-        </mesh>
-        <mesh position={[0, 1.88, 0]}>
-          <boxGeometry args={[0.56, 0.06, 25.9]} />
-          <meshStandardMaterial color="#23252a" roughness={0.74} />
-        </mesh>
-      </group>
-      {[-3.8, -7.8, -11.8, -15.8, -19.8, -23.8].map((sz, i) => (
-        <WallSconce
-          key={i}
-          position={[7.79, 2.38, sz]}
-          rotationY={-Math.PI / 2}
-          textures={textures}
-          withPointLight={false}
-          washScale={0.96}
-        />
-      ))}
-
-      {/* 6. Rear Courtyard Charcoal Concrete Boundary Wall with 2 Architectural Sconces */}
-      <group position={[0, 1.85, -26.55]}>
-        <mesh castShadow receiveShadow>
-          <boxGeometry args={[16.6, 3.7, 0.52]} />
-          <meshStandardMaterial {...concreteProps} />
-        </mesh>
-        <mesh position={[0, 1.88, 0]}>
-          <boxGeometry args={[16.7, 0.06, 0.6]} />
-          <meshStandardMaterial color="#23252a" roughness={0.74} />
-        </mesh>
-      </group>
-      <WallSconce
-        position={[-1.95, 2.32, -26.27]}
-        textures={textures}
-        withPointLight={false}
-        washScale={0.98}
-      />
-      <WallSconce
-        position={[1.95, 2.32, -26.27]}
-        textures={textures}
-        withPointLight={false}
-        washScale={0.98}
-      />
-
+      <mesh position={[8.05, 1.22, -17.2]} castShadow receiveShadow>
+        <boxGeometry args={[0.48, 2.44, 34.4]} />
+        <meshStandardMaterial {...concreteProps} />
+      </mesh>
+      <mesh position={[-5.74, 1.22, -34.2]} castShadow receiveShadow>
+        <boxGeometry args={[5.12, 2.44, 0.48]} />
+        <meshStandardMaterial {...concreteProps} />
+      </mesh>
+      <mesh position={[5.08, 1.22, -34.2]} castShadow receiveShadow>
+        <boxGeometry args={[6.44, 2.44, 0.48]} />
+        <meshStandardMaterial {...concreteProps} />
+      </mesh>
+      <RearCourtyardGate textures={textures} />
       <PottedPlant
-        position={[-4.2, 0.24, -25.65]}
+        position={[-7.4, 0.30, -32.8]}
         scale={1.12}
         seed={81}
         variant="broad"
         textures={textures}
       />
       <PottedPlant
-        position={[0.1, 0.24, -25.75]}
+        position={[-3.9, 0.297, -33.4]}
         scale={1.04}
         seed={83}
         variant="fern"
         textures={textures}
       />
       <PottedPlant
-        position={[3.8, 0.24, -25.6]}
+        position={[7, 0.29, -33.4]}
         scale={1.15}
         seed={89}
         variant="broad"

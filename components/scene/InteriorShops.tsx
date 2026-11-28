@@ -1154,13 +1154,17 @@ function ShopUnit({
         <mesh castShadow receiveShadow>
           <boxGeometry args={[0.8, 1.04, 3.36]} />
           <meshStandardMaterial
-            map={textures.flutedWoodColor}
-            bumpMap={textures.flutedWoodBump}
-            bumpScale={0.036}
+            color="#ddd3b9"
             roughness={0.56}
             metalness={0.05}
           />
         </mesh>
+        {Array.from({ length: 16 }, (_, i) => (
+          <mesh key={i} position={[0.404, -0.46 + i * 0.061, 0]}>
+            <boxGeometry args={[0.016, 0.013, 3.35]} />
+            <meshStandardMaterial color="#c3b9a3" roughness={0.83} />
+          </mesh>
+        ))}
         {/* Honed dark granite service countertop with crisp edge bevel trim */}
         <mesh position={[0.04, 0.54, 0]} castShadow receiveShadow>
           <boxGeometry args={[0.96, 0.056, 3.46]} />
@@ -1339,13 +1343,28 @@ export const InteriorShops = React.memo(function InteriorShops({
         userData={{ lightGroup: 'shop' }}
       />
 
+      {/* Continuous sheet across the service bay roofs. */}
+      <mesh position={[-5.55, 3.89, -14.475]} castShadow receiveShadow>
+        <boxGeometry args={[4.95, 0.08, 15.25]} />
+        <meshStandardMaterial color="#464947" bumpMap={textures.corrugatedBump} bumpScale={0.04} roughness={0.84} />
+      </mesh>
+      {/* Shared roof edge joins all three service bays. */}
+      <mesh position={[-3.16, 3.45, -14.475]} castShadow>
+        <boxGeometry args={[0.14, 0.13, 15.25]} />
+        <meshStandardMaterial color="#303330" roughness={0.75} />
+      </mesh>
+      <mesh position={[-3.18, 3.375, -14.475]} userData={{ lightGroup: 'shop' }}>
+        <boxGeometry args={[0.035, 0.035, 15.2]} />
+        <meshStandardMaterial color="#fff7e8" emissive="#fff4db" emissiveIntensity={1.3} />
+      </mesh>
+
       {/* Shop 1: Tea & Coffee */}
       <ShopUnit
         shopIndex={0}
         zStart={-6.85}
         length={5.05}
-        roofY={3.52}
-        fasciaHeight={1.12}
+        roofY={3.36}
+        fasciaHeight={0.54}
         textures={textures}
         menuTexture={textures.menuTea}
         fasciaSignTexture={textures.signTea}
@@ -1367,7 +1386,7 @@ export const InteriorShops = React.memo(function InteriorShops({
         zStart={-11.95}
         length={5.05}
         roofY={3.36}
-        fasciaHeight={1.04}
+        fasciaHeight={0.54}
         textures={textures}
         menuTexture={textures.menuPizza}
         fasciaSignTexture={textures.signPizza}
@@ -1379,8 +1398,8 @@ export const InteriorShops = React.memo(function InteriorShops({
         shopIndex={2}
         zStart={-17.05}
         length={5.05}
-        roofY={3.22}
-        fasciaHeight={0.96}
+        roofY={3.36}
+        fasciaHeight={0.54}
         textures={textures}
         menuTexture={textures.menuBurger}
         fasciaSignTexture={textures.signBurger}
